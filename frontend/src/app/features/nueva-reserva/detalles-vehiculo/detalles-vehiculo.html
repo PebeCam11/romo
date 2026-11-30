@@ -1,0 +1,163 @@
+<div class="bg-white border border-[#e5e7eb] rounded-[14px] shadow-sm p-6 flex flex-col gap-5">
+
+  <!-- Section header -->
+  <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-3">
+      <div class="size-7 bg-[#155dfc] rounded-full flex items-center justify-center shrink-0">
+        <span class="text-white text-[12px] font-bold">4</span>
+      </div>
+      <div>
+        <h2 class="text-[#101828] text-[18px] font-bold">Detalles del Vehículo</h2>
+        <p class="text-[#6a7282] text-[13px]">Complete la información del vehículo a transportar</p>
+      </div>
+    </div>
+    <span class="text-[#6a7282] text-[12px] font-medium shrink-0">Paso 4 de 4</span>
+  </div>
+
+  <!-- Banner carga múltiple -->
+  @if (tipoCarga() === 'multiple') {
+    <div class="bg-[#eff6ff] border border-[#bedbff] rounded-[12px] px-4 py-3 flex items-center gap-3">
+      <div class="size-9 bg-[#155dfc] rounded-[9px] flex items-center justify-center shrink-0">
+        <lucide-angular [img]="TruckIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+      </div>
+      <div>
+        <p class="text-[#6a7282] text-[11px] font-semibold uppercase tracking-wide">Carga Múltiple</p>
+        <p class="text-[#1447e6] text-[16px] font-bold leading-tight">{{ cantidadVehiculos() }} Vehículos</p>
+      </div>
+    </div>
+  }
+
+  <!-- Tarjetas de vehículos -->
+  <div class="flex flex-col gap-5 overflow-y-auto max-h-[420px] sm:max-h-[520px] pr-1">
+  @for (v of vehiculos(); track $index; let i = $index) {
+    <div class="border rounded-[12px] overflow-hidden"
+      [class.border-[#e7000b]]="intentoGuardar() && v.tipo === ''"
+      [class.border-[#e5e7eb]]="!intentoGuardar() || v.tipo !== ''">
+
+      <!-- Header de la tarjeta -->
+      <button type="button" (click)="toggleExpand(i)"
+        class="w-full flex items-center justify-between px-4 py-3 bg-[#f9fafb] hover:bg-[#f3f4f6] transition-colors cursor-pointer">
+        <div class="flex items-center gap-3">
+          <div class="size-7 rounded-full flex items-center justify-center shrink-0"
+            [class.bg-[#155dfc]]="v.tipo !== ''"
+            [class.bg-[#e7000b]]="intentoGuardar() && v.tipo === ''"
+            [class.bg-[#d1d5dc]]="!intentoGuardar() && v.tipo === ''">
+            <span class="text-white text-[11px] font-bold">{{ i + 1 }}</span>
+          </div>
+          <div class="text-left">
+            <p class="text-[#101828] text-[14px] font-semibold">Vehículo {{ i + 1 }}</p>
+            <p class="text-[12px]"
+              [class.text-[#e7000b]]="intentoGuardar() && v.tipo === ''"
+              [class.text-[#6a7282]]="!intentoGuardar() || v.tipo !== ''">
+              {{ v.tipo || (intentoGuardar() ? 'Tipo requerido' : 'Sin tipo seleccionado') }}
+            </p>
+          </div>
+        </div>
+        @if (expandedIdx() === i) {
+          <lucide-angular [img]="ChevronUpIcon" class="size-5" color="#6a7282" [strokeWidth]="1.5" />
+        } @else {
+          <lucide-angular [img]="ChevronDownIcon" class="size-5" color="#6a7282" [strokeWidth]="1.5" />
+        }
+      </button>
+
+      <!-- Contenido expandible -->
+      @if (expandedIdx() === i) {
+        <div class="p-4 flex flex-col gap-4 border-t border-[#e5e7eb]">
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <!-- Tipo de vehículo -->
+            <div>
+              <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Tipo de Vehículo *</label>
+              <select [ngModel]="v.tipo" (ngModelChange)="updateVehiculo(i, 'tipo', $event)"
+                [name]="'tipo_' + i"
+                class="w-full border rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none bg-white cursor-pointer"
+                [class.border-[#e7000b]]="intentoGuardar() && v.tipo === ''"
+                [class.border-[#d1d5dc]]="!intentoGuardar() || v.tipo !== ''"
+                [class.focus:border-[#155dfc]]="!intentoGuardar() || v.tipo !== ''">
+                <option value="">Seleccionar tipo...</option>
+                <option value="Sedán">Sedán</option>
+                <option value="SUV">SUV</option>
+                <option value="Camioneta">Camioneta</option>
+                <option value="Pickup">Pickup</option>
+                <option value="Otro">Otro</option>
+              </select>
+              @if (intentoGuardar() && v.tipo === '') {
+                <p class="text-[#e7000b] text-[11px] mt-1">Seleccione el tipo de vehículo.</p>
+              }
+            </div>
+
+            <!-- Placa / Patente -->
+            <div>
+              <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Placa / Patente</label>
+              <input type="text" [ngModel]="v.placa" (ngModelChange)="updateVehiculo(i, 'placa', $event)"
+                [name]="'placa_' + i"
+                maxlength="10"
+                placeholder="EJ: AB 123 CD"
+                class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#155dfc]" />
+              <p class="text-[11px] text-right mt-1"
+                [class.text-red-500]="(v.placa.length) >= 10"
+                [class.text-[#9ca3af]]="(v.placa.length) < 10">
+                {{ v.placa.length }}/10
+              </p>
+            </div>
+
+            <!-- Marca / Modelo / Color -->
+            <div>
+              <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">Marca / Modelo / Color</label>
+              <input type="text" [ngModel]="v.descripcion" (ngModelChange)="updateVehiculo(i, 'descripcion', $event)"
+                [name]="'desc_' + i"
+                maxlength="50"
+                placeholder="Ej: Toyota Corolla 2020, Gris"
+                class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#155dfc]" />
+              <p class="text-[11px] text-right mt-1"
+                [class.text-red-500]="(v.descripcion.length) >= 50"
+                [class.text-[#9ca3af]]="(v.descripcion.length) < 50">
+                {{ v.descripcion.length }}/50
+              </p>
+            </div>
+          </div>
+
+          <!-- Observaciones -->
+          <div>
+            <label class="text-[#364153] text-[13px] font-semibold mb-1.5 block">
+              Observaciones del Vehículo {{ i + 1 }}
+            </label>
+            <textarea [ngModel]="v.observaciones" (ngModelChange)="updateVehiculo(i, 'observaciones', $event)"
+              [name]="'obs_' + i"
+              maxlength="100"
+              placeholder="Detalles específicos, problemas mecánicos, instrucciones especiales..."
+              rows="3"
+              class="w-full border border-[#d1d5dc] rounded-[10px] px-3 py-2.5 text-[14px] text-[#101828] focus:outline-none focus:border-[#155dfc] resize-none"></textarea>
+            <p class="text-[11px] text-right mt-1"
+              [class.text-red-500]="(v.observaciones.length) >= 100"
+              [class.text-[#9ca3af]]="(v.observaciones.length) < 100">
+              {{ v.observaciones.length }}/100
+            </p>
+          </div>
+
+        </div>
+      }
+
+    </div>
+  }
+  </div>
+
+  <!-- Navigation + Confirm -->
+  <div class="flex gap-3 pt-4 border-t border-[#e5e7eb]">
+    <button type="button" (click)="anterior.emit()"
+      class="flex-1 border border-[#d1d5dc] text-[#364153] text-[14px] font-medium rounded-[10px] h-11 hover:bg-[#f9fafb] transition-colors cursor-pointer">
+      Anterior
+    </button>
+    <div class="flex-1 flex flex-col gap-1">
+      @if (errores().vehiculos) {
+        <p class="text-[#e7000b] text-[11px] text-center">{{ errores().vehiculos }}</p>
+      }
+      <button type="button" (click)="onConfirmar()"
+        class="w-full bg-[#00a63e] hover:bg-[#008236] text-white text-[14px] font-bold rounded-[10px] h-11 transition-colors cursor-pointer flex items-center justify-center gap-2">
+        <lucide-angular [img]="CheckIcon" class="size-5" color="white" [strokeWidth]="1.5" />
+        Confirmar Reserva
+      </button>
+    </div>
+  </div>
+
+</div>
